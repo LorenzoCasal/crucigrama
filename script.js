@@ -21,7 +21,7 @@ const WORDS = [
     { id: "h-glosar",    word: "GLOSAR",    dir: "H", row: 2, col: 4, def: "Comentar palabras y dichos propios o ajenos, ampliándolos." },
     { id: "h-ovnimania", word: "OVNIMANIA", dir: "H", row: 3, col: 2, def: "Afición, interés intenso o fascinación por los ovnis y los fenómenos extraterrestres." },
     { id: "h-pieon",     word: "PIEON",     dir: "H", row: 4, col: 1, def: "Paloma." },
-    { id: "h-etos",      word: "ETOS",      dir: "H", row: 4, col: 7, def: "Conjunto de rasgos y modos de comportamiento que conforman el carácter o la identidad de una persona o una comunidad." },
+    { id: "h-etos",      word: "ETOS",      dir: "H", row: 4, col: 7, def: "Adaptación al español de un término griego. Conjunto de rasgos y modos de comportamiento que conforman el carácter o la identidad de una persona o una comunidad." },
     { id: "h-ecdotica",  word: "ECDOTICA",  dir: "H", row: 5, col: 3, def: "Disciplina que estudia los fines y los medios de la edición de textos." },
     { id: "h-aurea",     word: "AUREA",     dir: "H", row: 6, col: 1, def: "De oro." },
     { id: "h-amo",       word: "AMO",       dir: "H", row: 6, col: 7, def: "Poseedor de algo." },
