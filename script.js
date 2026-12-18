@@ -2,21 +2,20 @@ const ROWS = 11;
 const COLS = 11;
 
 const BOARD_LAYOUT = [
-    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 
-    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0], 
-    [0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1], 
-    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 
-    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], 
-    [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], 
-    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1], 
-    [1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0], 
-    [1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0], 
-    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0], 
-    [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]  
+    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0],
+    [0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1],
+    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+    [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0],
+    [1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0],
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0],
+    [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]
 ];
 
 const WORDS = [
-
     { id: "h-taciturno", word: "TACITURNO", dir: "H", row: 0, col: 2, def: "Callado, silencioso, que le molesta hablar." },
     { id: "h-trino",     word: "TRINO",     dir: "H", row: 1, col: 0, def: "Que contiene en sí tres cosas distintas, o participa de ellas." },
     { id: "h-glosar",    word: "GLOSAR",    dir: "H", row: 2, col: 4, def: "Comentar palabras y dichos propios o ajenos, ampliándolos." },
@@ -61,6 +60,38 @@ const solvedWords = new Set();
 let activeCell = null;
 let activeDir = "H";
 let gameCompleted = false;
+let isTouchInteraction = false;
+
+const mobileInput = document.createElement("input");
+mobileInput.type = "text";
+mobileInput.inputMode = "text";
+mobileInput.autocomplete = "off";
+mobileInput.autocorrect = "off";
+mobileInput.autocapitalize = "characters";
+mobileInput.spellcheck = false;
+mobileInput.setAttribute("aria-hidden", "true");
+mobileInput.style.position = "fixed";
+mobileInput.style.top = "0";
+mobileInput.style.left = "0";
+mobileInput.style.width = "24px";
+mobileInput.style.height = "24px";
+mobileInput.style.opacity = "0.01";
+mobileInput.style.border = "none";
+mobileInput.style.background = "transparent";
+mobileInput.style.color = "transparent";
+mobileInput.style.caretColor = "transparent";
+mobileInput.style.zIndex = "-1";
+document.body.appendChild(mobileInput);
+
+function focusMobileInput() {
+    if (gameCompleted || !activeCell) return;
+    mobileInput.value = "";
+    try {
+        mobileInput.focus({ preventScroll: true });
+    } catch {
+        mobileInput.focus();
+    }
+}
 
 function normalizeLetter(ch) {
     return (ch || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
@@ -157,6 +188,7 @@ function triggerVictoryAnimation() {
     if (gameCompleted) return;
     gameCompleted = true;
 
+    mobileInput.blur();
     if (document.activeElement && document.activeElement.classList.contains("casilla")) {
         document.activeElement.blur();
     }
@@ -211,6 +243,9 @@ function buildBoard() {
                 const entry = { el, words: { H: null, V: null }, letter: "", locked: false };
                 cellMap.set(`${r},${c}`, entry);
 
+                el.addEventListener("pointerdown", (e) => {
+                    isTouchInteraction = e.pointerType !== "mouse";
+                });
                 el.addEventListener("click", () => handleCellClick(r, c));
                 el.addEventListener("dblclick", () => handleCellDoubleClick(r, c));
                 el.addEventListener("keydown", (e) => handleKeyDown(e, r, c));
@@ -307,8 +342,13 @@ function selectCell(r, c, preferredDir = null) {
     }
 
     activeCell = { r, c };
-    entry.el.focus();
     renderHighlightsAndDefinition();
+
+    if (isTouchInteraction) {
+        focusMobileInput();
+    } else {
+        entry.el.focus();
+    }
 }
 
 function handleCellClick(r, c) {
@@ -324,6 +364,9 @@ function handleCellDoubleClick(r, c) {
         activeDir = activeDir === "H" ? "V" : "H";
         activeCell = { r, c };
         renderHighlightsAndDefinition();
+        if (isTouchInteraction) {
+            focusMobileInput();
+        }
     }
 }
 
@@ -361,6 +404,61 @@ function stepAfterTyping(r, c) {
     }
 }
 
+function deleteCell(r, c, moveBack = false) {
+    if (gameCompleted) return;
+    const entry = cellMap.get(`${r},${c}`);
+    if (!entry) return;
+
+    if (!entry.locked) {
+        entry.letter = "";
+        entry.el.textContent = "";
+        renderHighlightsAndDefinition();
+    }
+    if (moveBack) {
+        const dr = activeDir === "V" ? -1 : 0;
+        const dc = activeDir === "H" ? -1 : 0;
+        const pr = r + dr;
+        const pc = c + dc;
+        if (pr >= 0 && pr < ROWS && pc >= 0 && pc < COLS && cellMap.has(`${pr},${pc}`)) {
+            selectCell(pr, pc, activeDir);
+        }
+    }
+}
+
+function applyLetter(r, c, rawChar) {
+    if (gameCompleted) return;
+    const entry = cellMap.get(`${r},${c}`);
+    if (!entry) return;
+
+    const normalized = normalizeLetter(rawChar);
+    if (!/^[A-ZÑ]$/.test(normalized)) return;
+
+    if (entry.locked) {
+        stepAfterTyping(r, c);
+        return;
+    }
+
+    entry.letter = normalized;
+    entry.el.textContent = normalized;
+
+    const { newlySolved } = evaluateWords();
+    if (newlySolved.length > 0) {
+        if (solvedWords.size === WORDS.length) {
+            triggerVictoryAnimation();
+        } else {
+            const activeWord = getActiveWord(r, c, activeDir);
+            const targetWord = newlySolved.find((w) => activeWord && w.id === activeWord.id) || newlySolved[0];
+            const jumped = jumpToNextWord(targetWord.id);
+            if (!jumped) {
+                renderHighlightsAndDefinition();
+            }
+        }
+    } else {
+        renderHighlightsAndDefinition();
+        stepAfterTyping(r, c);
+    }
+}
+
 function handleKeyDown(e, r, c) {
     if (gameCompleted) return;
     const entry = cellMap.get(`${r},${c}`);
@@ -389,75 +487,36 @@ function handleKeyDown(e, r, c) {
 
     if (e.key === "Backspace" || e.key === "Delete") {
         e.preventDefault();
-        if (!entry.locked) {
-            entry.letter = "";
-            entry.el.textContent = "";
-            renderHighlightsAndDefinition();
-        }
-        if (e.key === "Backspace") {
-            const dr = activeDir === "V" ? -1 : 0;
-            const dc = activeDir === "H" ? -1 : 0;
-            const pr = r + dr;
-            const pc = c + dc;
-            if (pr >= 0 && pr < ROWS && pc >= 0 && pc < COLS && cellMap.has(`${pr},${pc}`)) {
-                selectCell(pr, pc, activeDir);
-            }
-        }
+        deleteCell(r, c, e.key === "Backspace");
         return;
     }
 
     if (e.key.length === 1 && /^[a-zA-ZáéíóúüñÁÉÍÓÚÜÑ]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        if (entry.locked) {
-            stepAfterTyping(r, c);
-            return;
-        }
-
-        const char = e.key.toUpperCase();
-        entry.letter = char;
-        entry.el.textContent = char;
-
-        const { newlySolved } = evaluateWords();
-        if (newlySolved.length > 0) {
-            if (solvedWords.size === WORDS.length) {
-                triggerVictoryAnimation();
-            } else {
-                const activeWord = getActiveWord(r, c, activeDir);
-                const targetWord = newlySolved.find((w) => activeWord && w.id === activeWord.id) || newlySolved[0];
-                const jumped = jumpToNextWord(targetWord.id);
-                if (!jumped) {
-                    renderHighlightsAndDefinition();
-                }
-            }
-        } else {
-            renderHighlightsAndDefinition();
-            stepAfterTyping(r, c);
-        }
+        applyLetter(r, c, e.key);
     }
 }
 
-buildBoard();
-
-const mobileInput = document.createElement("input");
-mobileInput.type = "text";
-mobileInput.inputMode = "text";
-mobileInput.autocomplete = "off";
-mobileInput.autocapitalize = "characters";
-mobileInput.setAttribute("aria-hidden", "true");
-mobileInput.style.position = "fixed";
-mobileInput.style.opacity = "0";
-mobileInput.style.pointerEvents = "none";
-mobileInput.style.width = "1px";
-mobileInput.style.height = "1px";
-document.body.appendChild(mobileInput);
-
-boardEl.addEventListener("click", () => {
-    if (!gameCompleted && activeCell) {
-        mobileInput.focus({ preventScroll: true });
+mobileInput.addEventListener("keydown", (e) => {
+    if (!activeCell || gameCompleted) return;
+    if (e.key === "Backspace" || e.key === "Delete") {
+        e.preventDefault();
+        deleteCell(activeCell.r, activeCell.c, true);
+        mobileInput.value = "";
     }
 });
 
-mobileInput.addEventListener("keydown", (e) => {
-    if (!activeCell || gameCompleted) return;
-    handleKeyDown(e, activeCell.r, activeCell.c);
+mobileInput.addEventListener("input", () => {
+    if (!activeCell || gameCompleted) {
+        mobileInput.value = "";
+        return;
+    }
+    const text = mobileInput.value;
+    mobileInput.value = "";
+    if (!text) return;
+
+    const lastChar = text[text.length - 1];
+    applyLetter(activeCell.r, activeCell.c, lastChar);
 });
+
+buildBoard();
