@@ -47,6 +47,8 @@ const WORDS = [
     { id: "v-antimonio", word: "ANTIMONIO", dir: "V", row: 2, col: 8, def: "Elemento químico de núm. atóm. 51, duro, quebradizo y de color blanco azulado, escaso en la corteza terrestre y que, aleado en pequeñas cantidades con diversos metales, les da dureza." }
 ];
 
+const MOBILE_SENTINEL = " ";
+
 const boardEl = document.getElementById("crucigrama");
 const defBoxEl = document.getElementById("definition-box");
 const defDirectionEl = document.getElementById("definition-direction");
@@ -86,6 +88,14 @@ mobileInput.style.pointerEvents = "none";
 mobileInput.style.zIndex = "-1";
 document.body.appendChild(mobileInput);
 
+function resetMobileSentinel() {
+    mobileInput.value = MOBILE_SENTINEL;
+    const len = mobileInput.value.length;
+    try {
+        mobileInput.setSelectionRange(len, len);
+    } catch {}
+}
+
 function positionMobileInputNearActiveCell() {
     if (!activeCell) return;
     const entry = cellMap.get(`${activeCell.r},${activeCell.c}`);
@@ -98,7 +108,7 @@ function positionMobileInputNearActiveCell() {
 function focusMobileInput() {
     if (gameCompleted || !activeCell) return;
     positionMobileInputNearActiveCell();
-    mobileInput.value = "";
+    resetMobileSentinel();
     try {
         mobileInput.focus({ preventScroll: true });
     } catch {
@@ -450,20 +460,23 @@ function applyLetter(r, c, rawChar) {
         return;
     }
 
+    const currentDir = activeDir;
+    const activeWordBefore = getActiveWord(r, c, currentDir);
+
     entry.letter = normalized;
     entry.el.textContent = normalized;
 
     const { newlySolved } = evaluateWords();
-    if (newlySolved.length > 0) {
-        if (solvedWords.size === WORDS.length) {
-            triggerVictoryAnimation();
-        } else {
-            const activeWord = getActiveWord(r, c, activeDir);
-            const targetWord = newlySolved.find((w) => activeWord && w.id === activeWord.id) || newlySolved[0];
-            const jumped = jumpToNextWord(targetWord.id);
-            if (!jumped) {
-                renderHighlightsAndDefinition();
-            }
+    if (solvedWords.size === WORDS.length) {
+        triggerVictoryAnimation();
+        return;
+    }
+
+    const activeWordSolved = activeWordBefore && newlySolved.some((w) => w.id === activeWordBefore.id);
+    if (activeWordSolved) {
+        const jumped = jumpToNextWord(activeWordBefore.id);
+        if (!jumped) {
+            renderHighlightsAndDefinition();
         }
     } else {
         renderHighlightsAndDefinition();
@@ -509,25 +522,41 @@ function handleKeyDown(e, r, c) {
     }
 }
 
+mobileInput.addEventListener("beforeinput", (e) => {
+    if (!activeCell || gameCompleted) return;
+    if (e.inputType === "deleteContentBackward" || e.inputType === "deleteContentForward") {
+        e.preventDefault();
+        deleteCell(activeCell.r, activeCell.c, false);
+        resetMobileSentinel();
+    }
+});
+
 mobileInput.addEventListener("keydown", (e) => {
     if (!activeCell || gameCompleted) return;
     if (e.key === "Backspace" || e.key === "Delete") {
         e.preventDefault();
-        deleteCell(activeCell.r, activeCell.c, true);
-        mobileInput.value = "";
+        deleteCell(activeCell.r, activeCell.c, false);
+        resetMobileSentinel();
     }
 });
 
 mobileInput.addEventListener("input", () => {
     if (!activeCell || gameCompleted) {
-        mobileInput.value = "";
+        resetMobileSentinel();
         return;
     }
     const text = mobileInput.value;
-    mobileInput.value = "";
-    if (!text) return;
+    if (text.length === 0) {
+        deleteCell(activeCell.r, activeCell.c, false);
+        resetMobileSentinel();
+        return;
+    }
 
-    const lastChar = text[text.length - 1];
+    const cleaned = text.replace(/^\s+/, "");
+    resetMobileSentinel();
+    if (!cleaned) return;
+
+    const lastChar = cleaned[cleaned.length - 1];
     applyLetter(activeCell.r, activeCell.c, lastChar);
 });
 
