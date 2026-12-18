@@ -8,17 +8,48 @@ body {
     background-color: rgb(252, 174, 72);
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     min-height: 100svh;
     font-family: system-ui, -apple-system, sans-serif;
-    padding: 16px 12px;
+    padding: 12px 12px 36px;
 }
 
 h1 {
     font-size: clamp(26px, 7vw, 40px);
-    margin-bottom: clamp(16px, 4vw, 28px);
+    margin-bottom: 12px;
     text-align: center;
+}
+
+.definition-box {
+    position: sticky;
+    top: 8px;
+    z-index: 500;
+    margin-bottom: 14px;
+    width: min(94vw, 520px);
+    background: rgba(255, 248, 238, 0.96);
+    backdrop-filter: blur(6px);
+    border: 2px solid #222;
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 64px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    pointer-events: none;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+#definition-text {
+    font-size: clamp(13px, 3.7vw, 16px);
+    line-height: 1.35;
+    color: #111;
 }
 
 .crucigrama {
@@ -53,44 +84,17 @@ h1 {
     cursor: default;
 }
 
-/* Colores según dirección de la palabra activa */
 .casilla.highlight-horizontal {
-    background-color: #c8f7c5; /* Verde claro */
+    background-color: #c8f7c5;
 }
 
 .casilla.highlight-vertical {
-    background-color: #ffd8a8; /* Naranja claro */
+    background-color: #ffd8a8;
 }
 
-/* Casilla seleccionada actualmente */
 .casilla.active-cell {
     outline: 2px solid #1d4ed8;
     outline-offset: -2px;
-}
-
-.definition-box {
-    margin-top: 20px;
-    width: min(94vw, 520px);
-    background: #fff8ee;
-    border: 2px solid #222;
-    border-radius: 8px;
-    padding: 12px 16px;
-    min-height: 68px;
-}
-
-.badge {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 6px;
-    color: #333;
-}
-
-#definition-text {
-    font-size: clamp(14px, 3.8vw, 16px);
-    line-height: 1.4;
-    color: #111;
 }
 
 .casilla.word-correct {
@@ -105,8 +109,8 @@ h1 {
 
 .status-msg {
     display: block;
-    margin-top: 8px;
-    font-size: 14px;
+    margin-top: 6px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -149,7 +153,7 @@ h1 {
 }
 
 .definition-box.victory {
-    background: #d3f9d8;
+    background: rgba(211, 249, 216, 0.98);
     border-color: #2b8a3e;
     text-align: center;
 }

@@ -48,12 +48,13 @@ const WORDS = [
 ];
 
 const boardEl = document.getElementById("crucigrama");
+const defBoxEl = document.getElementById("definition-box");
 const defDirectionEl = document.getElementById("definition-direction");
 const defTextEl = document.getElementById("definition-text");
 
 const statusEl = document.createElement("span");
 statusEl.className = "status-msg";
-document.getElementById("definition-box").appendChild(statusEl);
+defBoxEl.appendChild(statusEl);
 
 const cellMap = new Map();
 const solvedWords = new Set();
@@ -72,19 +73,31 @@ mobileInput.spellcheck = false;
 mobileInput.setAttribute("aria-hidden", "true");
 mobileInput.style.position = "fixed";
 mobileInput.style.top = "0";
-mobileInput.style.left = "0";
-mobileInput.style.width = "24px";
-mobileInput.style.height = "24px";
+mobileInput.style.left = "50%";
+mobileInput.style.transform = "translateX(-50%)";
+mobileInput.style.width = "28px";
+mobileInput.style.height = "28px";
 mobileInput.style.opacity = "0.01";
 mobileInput.style.border = "none";
 mobileInput.style.background = "transparent";
 mobileInput.style.color = "transparent";
 mobileInput.style.caretColor = "transparent";
+mobileInput.style.pointerEvents = "none";
 mobileInput.style.zIndex = "-1";
 document.body.appendChild(mobileInput);
 
+function positionMobileInputNearActiveCell() {
+    if (!activeCell) return;
+    const entry = cellMap.get(`${activeCell.r},${activeCell.c}`);
+    if (!entry) return;
+    const rect = entry.el.getBoundingClientRect();
+    const clampedTop = Math.max(8, Math.min(window.innerHeight - 40, rect.top));
+    mobileInput.style.top = `${clampedTop}px`;
+}
+
 function focusMobileInput() {
     if (gameCompleted || !activeCell) return;
+    positionMobileInputNearActiveCell();
     mobileInput.value = "";
     try {
         mobileInput.focus({ preventScroll: true });
@@ -201,8 +214,7 @@ function triggerVictoryAnimation() {
         delayIndex++;
     }
 
-    const defBox = document.getElementById("definition-box");
-    defBox.classList.add("victory");
+    defBoxEl.classList.add("victory");
     defDirectionEl.textContent = "¡Crucigrama completado!";
     defTextEl.textContent = "¡Excelente trabajo! Resolviste todas las palabras.";
     statusEl.textContent = "";
