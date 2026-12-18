@@ -2,21 +2,21 @@ const ROWS = 11;
 const COLS = 11;
 
 const BOARD_LAYOUT = [
-    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], // Fila 0
-    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0], // Fila 1
-    [0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1], // Fila 2
-    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], // Fila 3
-    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], // Fila 4
-    [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], // Fila 5
-    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1], // Fila 6
-    [1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0], // Fila 7
-    [1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0], // Fila 8
-    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0], // Fila 9
-    [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]  // Fila 10
+    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 
+    [0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0], 
+    [0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1], 
+    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], 
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], 
+    [1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], 
+    [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1], 
+    [1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0], 
+    [1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0], 
+    [1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0], 
+    [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0]  
 ];
 
 const WORDS = [
-    // Horizontales
+
     { id: "h-taciturno", word: "TACITURNO", dir: "H", row: 0, col: 2, def: "Callado, silencioso, que le molesta hablar." },
     { id: "h-trino",     word: "TRINO",     dir: "H", row: 1, col: 0, def: "Que contiene en sí tres cosas distintas, o participa de ellas." },
     { id: "h-glosar",    word: "GLOSAR",    dir: "H", row: 2, col: 4, def: "Comentar palabras y dichos propios o ajenos, ampliándolos." },
@@ -32,7 +32,6 @@ const WORDS = [
     { id: "h-comarca",   word: "COMARCA",   dir: "H", row: 10, col: 0, def: "Entidad administrativa compuesta por una pluralidad de municipios en el seno de una provincia." },
     { id: "h-ora",       word: "ORA",       dir: "H", row: 10, col: 8, def: "Adverbio y conjunción distributiva en español equivalente a «ahora»." },
 
-    // Verticales
     { id: "v-atoo",      word: "ATOO",      dir: "V", row: 0, col: 0, def: "Primera persona del singular del presente de indicativo del verbo atoar." },
     { id: "v-tipoi",     word: "TIPOI",     dir: "V", row: 0, col: 2, def: "Túnica larga, ligera y de origen guaraní, hecha por lo general de algodón o lienzo, con escote cuadrado y mangas muy cortas." },
     { id: "v-os",        word: "OS",        dir: "V", row: 0, col: 10, def: "Abreviatura utilizada como parte del nombre de algunos sistemas operativos para señalar que se trata de un entorno o plataforma de este tipo." },
@@ -41,7 +40,8 @@ const WORDS = [
     { id: "v-placido",   word: "PLACIDO",   dir: "V", row: 4, col: 1, def: "Cantante de ópera español." },
     { id: "v-veera",     word: "VEERA",     dir: "V", row: 3, col: 3, def: "Forma antigua de ver en la tercera persona del singular del futuro." },
     { id: "v-fa",        word: "FA",        dir: "V", row: 9, col: 3, def: "Cuarta nota de la escala musical." },
-    { id: "v-cognoce", word: "COGNOCE", dir: "V", row: 0, col: 4, def: "Forma antigua de conocer en la tercera persona del singular del presente de indicativo." },     { id: "v-lindar",    word: "LINDAR",    dir: "V", row: 2, col: 5, def: "Estar muy próxima a lo que se expresa." },
+    { id: "v-cognoce",   word: "COGNOCE",   dir: "V", row: 0, col: 4, def: "Forma antigua de conocer en la tercera persona del singular del presente de indicativo." },
+    { id: "v-lindar",    word: "LINDAR",    dir: "V", row: 2, col: 5, def: "Estar muy próxima a lo que se expresa." },
     { id: "v-om",        word: "OM",        dir: "V", row: 2, col: 6, def: "Sonido, mantra y símbolo sagrado de las tradiciones dhármicas como el hinduismo, el budismo y el jainismo, considerado el sonido primordial del universo y la totalidad de la existencia." },
     { id: "v-oda",       word: "ODA",       dir: "V", row: 8, col: 6, def: "Composición poética del género lírico, de tono elevado o cantable." },
     { id: "v-saeta",     word: "SAETA",     dir: "V", row: 2, col: 7, def: "Flecha o aguja del reloj." },
@@ -418,7 +418,6 @@ function handleKeyDown(e, r, c) {
         entry.el.textContent = char;
 
         const { newlySolved } = evaluateWords();
-        console.log("Resueltas:", solvedWords.size, "/", WORDS.length);
         if (newlySolved.length > 0) {
             if (solvedWords.size === WORDS.length) {
                 triggerVictoryAnimation();
@@ -438,3 +437,27 @@ function handleKeyDown(e, r, c) {
 }
 
 buildBoard();
+
+const mobileInput = document.createElement("input");
+mobileInput.type = "text";
+mobileInput.inputMode = "text";
+mobileInput.autocomplete = "off";
+mobileInput.autocapitalize = "characters";
+mobileInput.setAttribute("aria-hidden", "true");
+mobileInput.style.position = "fixed";
+mobileInput.style.opacity = "0";
+mobileInput.style.pointerEvents = "none";
+mobileInput.style.width = "1px";
+mobileInput.style.height = "1px";
+document.body.appendChild(mobileInput);
+
+boardEl.addEventListener("click", () => {
+    if (!gameCompleted && activeCell) {
+        mobileInput.focus({ preventScroll: true });
+    }
+});
+
+mobileInput.addEventListener("keydown", (e) => {
+    if (!activeCell || gameCompleted) return;
+    handleKeyDown(e, activeCell.r, activeCell.c);
+});

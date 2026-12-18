@@ -10,37 +10,41 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 100vh;
+    min-height: 100svh;
     font-family: system-ui, -apple-system, sans-serif;
-    padding: 20px;
+    padding: 16px 12px;
 }
 
 h1 {
-    font-size: 40px;
-    margin-bottom: 28px;
+    font-size: clamp(26px, 7vw, 40px);
+    margin-bottom: clamp(16px, 4vw, 28px);
+    text-align: center;
 }
 
 .crucigrama {
     background-color: black;
     display: grid;
-    grid-template-columns: repeat(11, 44px);
-    grid-template-rows: repeat(11, 44px);
+    grid-template-columns: repeat(11, 1fr);
+    width: min(94vw, 484px);
+    max-width: 100%;
     border: 2px solid black;
 }
 
 .casilla {
-    width: 44px;
-    height: 44px;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: auto;
     background-color: white;
     border: 1px solid #222;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: clamp(13px, 3.8vw, 20px);
     font-weight: 700;
     text-transform: uppercase;
     cursor: pointer;
     user-select: none;
+    touch-action: manipulation;
 }
 
 .casilla.space {
@@ -49,27 +53,28 @@ h1 {
     cursor: default;
 }
 
+/* Colores según dirección de la palabra activa */
 .casilla.highlight-horizontal {
-    background-color: #c8f7c5; 
+    background-color: #c8f7c5; /* Verde claro */
 }
 
 .casilla.highlight-vertical {
-    background-color: #ffd8a8; 
+    background-color: #ffd8a8; /* Naranja claro */
 }
 
+/* Casilla seleccionada actualmente */
 .casilla.active-cell {
     outline: 2px solid #1d4ed8;
     outline-offset: -2px;
 }
 
 .definition-box {
-    margin-top: 24px;
-    max-width: 520px;
-    width: 100%;
+    margin-top: 20px;
+    width: min(94vw, 520px);
     background: #fff8ee;
     border: 2px solid #222;
     border-radius: 8px;
-    padding: 14px 18px;
+    padding: 12px 16px;
     min-height: 68px;
 }
 
@@ -83,7 +88,7 @@ h1 {
 }
 
 #definition-text {
-    font-size: 16px;
+    font-size: clamp(14px, 3.8vw, 16px);
     line-height: 1.4;
     color: #111;
 }
